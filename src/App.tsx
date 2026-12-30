@@ -201,9 +201,15 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-5 sm:py-7">
+      <main
+        className={
+          activeActivity === 'drawing'
+            ? 'flex-1 w-full mx-auto px-2 py-2 sm:px-4 sm:py-3'
+            : 'flex-1 max-w-5xl w-full mx-auto px-4 py-5 sm:py-7'
+        }
+      >
         {activeActivity === 'home' && (
-          <div className="space-y-6">
+          <div className="space-y-6 animate-pop-in">
             {/* Personalized AI Spark Pick Banner */}
             <div className="rounded-3xl bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-400 p-5 sm:p-6 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -247,9 +253,9 @@ export function App() {
                     className="group relative bg-white rounded-3xl border-2 border-slate-200 hover:border-orange-300 p-5 text-left shadow-sm hover:shadow-md transition-all active:scale-98 cursor-pointer flex items-center gap-4"
                   >
                     <div
-                      className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${mod.colorClass} flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition-transform`}
+                      className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${mod.colorClass} flex items-center justify-center shadow-md shrink-0 group-hover:scale-110 group-hover:-rotate-3 transition-transform`}
                     >
-                      <span className="text-3xl">{mod.emoji}</span>
+                      <span className="text-3xl group-hover:animate-bounce">{mod.emoji}</span>
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">

@@ -1,15 +1,57 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { RotateCcw, Eraser, Pencil } from 'lucide-react';
 import { playPop } from '../../utils/sound';
 
-const COLORS = ['#FF6B35', '#FFD166', '#2EC4B6', '#3B82F6', '#EC4899', '#8B5CF6', '#1E293B'];
+const COLORS = [
+  '#FF6B35',
+  '#FFD166',
+  '#2EC4B6',
+  '#3B82F6',
+  '#EC4899',
+  '#8B5CF6',
+  '#22C55E',
+  '#1E293B',
+];
 
 export const FreeDrawing: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const isDrawingRef = useRef(false);
   const [color, setColor] = useState(COLORS[0]);
   const [size, setSize] = useState(10);
   const [isEraser, setIsEraser] = useState(false);
+
+  // Match canvas internal resolution to its displayed full-screen container size
+  useEffect(() => {
+    const syncSize = () => {
+      const canvas = canvasRef.current;
+      const container = containerRef.current;
+      if (!canvas || !container) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      // Preserve existing drawing on resize
+      const temp = document.createElement('canvas');
+      temp.width = canvas.width;
+      temp.height = canvas.height;
+      const tempCtx = temp.getContext('2d');
+      if (tempCtx && canvas.width > 0 && canvas.height > 0) {
+        tempCtx.drawImage(canvas, 0, 0);
+      }
+
+      canvas.width = Math.floor(rect.width);
+      canvas.height = Math.floor(rect.height);
+
+      const ctx = canvas.getContext('2d');
+      if (ctx && temp.width > 0 && temp.height > 0) {
+        ctx.drawImage(temp, 0, 0, canvas.width, canvas.height);
+      }
+    };
+
+    syncSize();
+    window.addEventListener('resize', syncSize);
+    return () => window.removeEventListener('resize', syncSize);
+  }, []);
 
   const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current!;
@@ -31,7 +73,7 @@ export const FreeDrawing: React.FC = () => {
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.strokeStyle = isEraser ? '#FFFFFF' : color;
-    ctx.lineWidth = isEraser ? 26 : size;
+    ctx.lineWidth = isEraser ? 28 : size;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
   };
@@ -61,16 +103,16 @@ export const FreeDrawing: React.FC = () => {
   };
 
   return (
-    <div className="bg-white rounded-3xl border-4 border-pink-200 p-4 shadow-md space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="flex flex-col h-[calc(100dvh-96px)] bg-white rounded-3xl border-4 border-pink-200 p-2.5 sm:p-3 shadow-md gap-2.5 animate-pop-in">
+      <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2">
           <button
             onClick={() => {
               setIsEraser(false);
               playPop(540);
             }}
-            className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 cursor-pointer ${
-              !isEraser ? 'bg-pink-500 text-white' : 'bg-slate-100 text-slate-700'
+            className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-transform active:scale-95 ${
+              !isEraser ? 'bg-pink-500 text-white shadow-sm' : 'bg-slate-100 text-slate-700'
             }`}
           >
             <Pencil className="w-3.5 h-3.5" />
@@ -81,14 +123,14 @@ export const FreeDrawing: React.FC = () => {
               setIsEraser(true);
               playPop(460);
             }}
-            className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 cursor-pointer ${
-              isEraser ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700'
+            className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-transform active:scale-95 ${
+              isEraser ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-700'
             }`}
           >
             <Eraser className="w-3.5 h-3.5" />
             Eraser
           </button>
-          {[6, 12, 20].map((s) => (
+          {[6, 12, 22].map((s) => (
             <button
               key={s}
               onClick={() => setSize(s)}
@@ -99,7 +141,7 @@ export const FreeDrawing: React.FC = () => {
             >
               <span
                 className="rounded-full bg-slate-800"
-                style={{ width: Math.max(4, s * 0.7), height: Math.max(4, s * 0.7) }}
+                style={{ width: Math.max(4, s * 0.65), height: Math.max(4, s * 0.65) }}
               />
             </button>
           ))}
@@ -114,18 +156,21 @@ export const FreeDrawing: React.FC = () => {
         </button>
       </div>
 
-      <canvas
-        ref={canvasRef}
-        width={680}
-        height={420}
-        onPointerDown={startDraw}
-        onPointerMove={moveDraw}
-        onPointerUp={endDraw}
-        onPointerCancel={endDraw}
-        className="w-full aspect-[16/10] bg-white rounded-2xl border-2 border-slate-200 touch-none cursor-crosshair shadow-inner"
-      />
+      <div
+        ref={containerRef}
+        className="flex-1 min-h-0 w-full rounded-2xl border-2 border-slate-200 bg-white overflow-hidden shadow-inner"
+      >
+        <canvas
+          ref={canvasRef}
+          onPointerDown={startDraw}
+          onPointerMove={moveDraw}
+          onPointerUp={endDraw}
+          onPointerCancel={endDraw}
+          className="w-full h-full block touch-none cursor-crosshair"
+        />
+      </div>
 
-      <div className="flex flex-wrap justify-center gap-2.5 pt-1">
+      <div className="flex flex-wrap justify-center gap-2 shrink-0 py-0.5">
         {COLORS.map((hex) => (
           <button
             key={hex}
@@ -136,7 +181,7 @@ export const FreeDrawing: React.FC = () => {
             }}
             style={{ backgroundColor: hex }}
             className={`w-10 h-10 rounded-full border-4 transition-transform cursor-pointer ${
-              color === hex && !isEraser ? 'border-slate-900 scale-115' : 'border-slate-200'
+              color === hex && !isEraser ? 'border-slate-900 scale-115 shadow-sm' : 'border-slate-200'
             }`}
             aria-label={`Select color ${hex}`}
           />
