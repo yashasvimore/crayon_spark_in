@@ -48,12 +48,14 @@ function buildAlphabetSpeech(letter: string, word: string): string {
 
 export const AlphabetLearning: React.FC<AlphabetLearningProps> = ({ ageGroup, onEarnStar }) => {
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [traceLowercase, setTraceLowercase] = useState(false);
   const [tracedOnce, setTracedOnce] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
 
-  const visibleLetters = ageGroup === '3-4' ? LETTERS.slice(0, 12) : LETTERS;
-  const current = visibleLetters[selectedIdx] ?? visibleLetters[0];
+  const current = LETTERS[selectedIdx] ?? LETTERS[0];
+  const showBothCases = ageGroup === '5-7';
+  const traceChar = showBothCases && traceLowercase ? current.letter.toLowerCase() : current.letter;
 
   const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current!;
@@ -113,7 +115,7 @@ export const AlphabetLearning: React.FC<AlphabetLearningProps> = ({ ageGroup, on
   return (
     <div className="space-y-4 animate-pop-in">
       <div className="flex flex-wrap gap-1.5 sm:gap-2">
-        {visibleLetters.map((item, idx) => (
+        {LETTERS.map((item, idx) => (
           <button
             key={item.letter}
             onClick={() => {
@@ -122,13 +124,15 @@ export const AlphabetLearning: React.FC<AlphabetLearningProps> = ({ ageGroup, on
               clearCanvas();
               speak(buildAlphabetSpeech(item.letter, item.word), 0.85);
             }}
-            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl font-display text-lg sm:text-xl font-bold transition-all cursor-pointer active:scale-90 ${
+            className={`h-10 sm:h-11 rounded-2xl font-display font-bold transition-all cursor-pointer active:scale-90 ${
+              showBothCases ? 'px-2.5 sm:px-3 text-base sm:text-lg' : 'w-10 sm:w-11 text-lg sm:text-xl'
+            } ${
               selectedIdx === idx
                 ? 'bg-violet-500 text-white shadow-md scale-105'
                 : 'bg-white border-2 border-slate-200 text-slate-700 hover:bg-violet-50'
             }`}
           >
-            {item.letter}
+            {showBothCases ? `${item.letter}${item.letter.toLowerCase()}` : item.letter}
           </button>
         ))}
       </div>
@@ -138,8 +142,12 @@ export const AlphabetLearning: React.FC<AlphabetLearningProps> = ({ ageGroup, on
           <div className="text-7xl mb-3 animate-float-slow">{current.emoji}</div>
           <div className="text-5xl font-display font-bold text-violet-600">
             {current.letter}
-            <span className="text-violet-300 mx-1">/</span>
-            {current.letter.toLowerCase()}
+            {showBothCases && (
+              <>
+                <span className="text-violet-300 mx-1">/</span>
+                {current.letter.toLowerCase()}
+              </>
+            )}
           </div>
           <div className="text-2xl font-bold text-slate-800 mt-1">{current.word}</div>
           <button
@@ -152,23 +160,36 @@ export const AlphabetLearning: React.FC<AlphabetLearningProps> = ({ ageGroup, on
         </div>
 
         <div className="bg-white rounded-3xl border-4 border-amber-200 p-4 flex flex-col items-center shadow-md">
-          <div className="w-full flex items-center justify-between mb-2">
+          <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-2">
             <span className="text-xs font-bold uppercase tracking-wider text-amber-700">
-              Trace &quot;{current.letter}&quot; with your finger
+              Trace &quot;{traceChar}&quot; with your finger
             </span>
-            <button
-              onClick={clearCanvas}
-              className="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Clear
-            </button>
+            <div className="flex items-center gap-1.5">
+              {showBothCases && (
+                <button
+                  onClick={() => {
+                    setTraceLowercase((v) => !v);
+                    clearCanvas();
+                  }}
+                  className="px-2.5 py-1.5 rounded-xl bg-violet-100 text-violet-800 text-xs font-bold cursor-pointer"
+                >
+                  {traceLowercase ? 'Trace Capital' : 'Trace Small'}
+                </button>
+              )}
+              <button
+                onClick={clearCanvas}
+                className="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Clear
+              </button>
+            </div>
           </div>
 
           <div className="relative w-full max-w-[280px] aspect-square rounded-2xl bg-amber-50/70 border-2 border-dashed border-amber-300 overflow-hidden select-none">
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <span className="font-display text-[150px] font-bold text-amber-200/80 leading-none">
-                {current.letter}
+                {traceChar}
               </span>
             </div>
             <canvas
