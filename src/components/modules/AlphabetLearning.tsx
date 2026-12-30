@@ -9,33 +9,42 @@ interface AlphabetLearningProps {
 }
 
 const LETTERS = [
-  { letter: 'A', word: 'Apple', emoji: '🍎', phonetic: 'A for Apple. Ah, ah, Apple!' },
-  { letter: 'B', word: 'Ball', emoji: '⚽', phonetic: 'B for Ball. Buh, buh, Ball!' },
-  { letter: 'C', word: 'Cat', emoji: '🐱', phonetic: 'C for Cat. Kuh, kuh, Cat!' },
-  { letter: 'D', word: 'Dog', emoji: '🐶', phonetic: 'D for Dog. Duh, duh, Dog!' },
-  { letter: 'E', word: 'Elephant', emoji: '🐘', phonetic: 'E for Elephant. Eh, eh, Elephant!' },
-  { letter: 'F', word: 'Fish', emoji: '🐠', phonetic: 'F for Fish. Fuh, fuh, Fish!' },
-  { letter: 'G', word: 'Grapes', emoji: '🍇', phonetic: 'G for Grapes. Guh, guh, Grapes!' },
-  { letter: 'H', word: 'House', emoji: '🏠', phonetic: 'H for House. Huh, huh, House!' },
-  { letter: 'I', word: 'Ice Cream', emoji: '🍦', phonetic: 'I for Ice Cream!' },
-  { letter: 'J', word: 'Jug', emoji: '🏺', phonetic: 'J for Jug. Juh, juh, Jug!' },
-  { letter: 'K', word: 'Kite', emoji: '🪁', phonetic: 'K for Kite. Kuh, kuh, Kite!' },
-  { letter: 'L', word: 'Lion', emoji: '🦁', phonetic: 'L for Lion. Lll, Lion!' },
-  { letter: 'M', word: 'Mango', emoji: '🥭', phonetic: 'M for Mango. Mmm, Mango!' },
-  { letter: 'N', word: 'Nest', emoji: '🪹', phonetic: 'N for Nest. Nnn, Nest!' },
-  { letter: 'O', word: 'Orange', emoji: '🍊', phonetic: 'O for Orange. Oh, oh, Orange!' },
-  { letter: 'P', word: 'Peacock', emoji: '🦚', phonetic: 'P for Peacock. Puh, puh, Peacock!' },
-  { letter: 'Q', word: 'Queen', emoji: '👑', phonetic: 'Q for Queen. Kwuh, Queen!' },
-  { letter: 'R', word: 'Rabbit', emoji: '🐰', phonetic: 'R for Rabbit. Rrr, Rabbit!' },
-  { letter: 'S', word: 'Sun', emoji: '☀️', phonetic: 'S for Sun. Sss, Sun!' },
-  { letter: 'T', word: 'Tiger', emoji: '🐯', phonetic: 'T for Tiger. Tuh, tuh, Tiger!' },
-  { letter: 'U', word: 'Umbrella', emoji: '☂️', phonetic: 'U for Umbrella. Uh, uh, Umbrella!' },
-  { letter: 'V', word: 'Van', emoji: '🚐', phonetic: 'V for Van. Vvv, Van!' },
-  { letter: 'W', word: 'Watch', emoji: '⌚', phonetic: 'W for Watch. Wuh, Watch!' },
-  { letter: 'X', word: 'Xylophone', emoji: '🎶', phonetic: 'X for Xylophone!' },
-  { letter: 'Y', word: 'Yak', emoji: '🐃', phonetic: 'Y for Yak. Yuh, yuh, Yak!' },
-  { letter: 'Z', word: 'Zebra', emoji: '🦓', phonetic: 'Z for Zebra. Zzz, Zebra!' },
+  { letter: 'A', word: 'Apple', emoji: '🍎' },
+  { letter: 'B', word: 'Ball', emoji: '⚽' },
+  { letter: 'C', word: 'Cat', emoji: '🐱' },
+  { letter: 'D', word: 'Dog', emoji: '🐶' },
+  { letter: 'E', word: 'Elephant', emoji: '🐘' },
+  { letter: 'F', word: 'Fish', emoji: '🐠' },
+  { letter: 'G', word: 'Grapes', emoji: '🍇' },
+  { letter: 'H', word: 'House', emoji: '🏠' },
+  { letter: 'I', word: 'Ice Cream', emoji: '🍦' },
+  { letter: 'J', word: 'Jug', emoji: '🏺' },
+  { letter: 'K', word: 'Kite', emoji: '🪁' },
+  { letter: 'L', word: 'Lion', emoji: '🦁' },
+  { letter: 'M', word: 'Mango', emoji: '🥭' },
+  { letter: 'N', word: 'Nest', emoji: '🪹' },
+  { letter: 'O', word: 'Orange', emoji: '🍊' },
+  { letter: 'P', word: 'Peacock', emoji: '🦚' },
+  { letter: 'Q', word: 'Queen', emoji: '👑' },
+  { letter: 'R', word: 'Rabbit', emoji: '🐰' },
+  { letter: 'S', word: 'Sun', emoji: '☀️' },
+  { letter: 'T', word: 'Tiger', emoji: '🐯' },
+  { letter: 'U', word: 'Umbrella', emoji: '☂️' },
+  { letter: 'V', word: 'Van', emoji: '🚐' },
+  { letter: 'W', word: 'Watch', emoji: '⌚' },
+  { letter: 'X', word: 'Xylophone', emoji: '🎶' },
+  { letter: 'Y', word: 'Yak', emoji: '🐃' },
+  { letter: 'Z', word: 'Zebra', emoji: '🦓' },
 ];
+
+function buildAlphabetSpeech(letter: string, word: string): string {
+  const spelled = word
+    .toUpperCase()
+    .replace(/[^A-Z]/g, '')
+    .split('')
+    .join(', ');
+  return `${letter} for ${word}. ${spelled}, ${word}!`;
+}
 
 export const AlphabetLearning: React.FC<AlphabetLearningProps> = ({ ageGroup, onEarnStar }) => {
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -111,7 +120,7 @@ export const AlphabetLearning: React.FC<AlphabetLearningProps> = ({ ageGroup, on
               playPop(540);
               setSelectedIdx(idx);
               clearCanvas();
-              speak(item.phonetic);
+              speak(buildAlphabetSpeech(item.letter, item.word), 0.85);
             }}
             className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl font-display text-lg sm:text-xl font-bold transition-all cursor-pointer active:scale-90 ${
               selectedIdx === idx
@@ -134,7 +143,7 @@ export const AlphabetLearning: React.FC<AlphabetLearningProps> = ({ ageGroup, on
           </div>
           <div className="text-2xl font-bold text-slate-800 mt-1">{current.word}</div>
           <button
-            onClick={() => speak(current.phonetic)}
+            onClick={() => speak(buildAlphabetSpeech(current.letter, current.word), 0.85)}
             className="mt-4 px-5 py-2.5 rounded-2xl bg-violet-100 text-violet-800 font-bold flex items-center gap-2 hover:bg-violet-200 active:scale-95 transition-transform cursor-pointer"
           >
             <Volume2 className="w-5 h-5" />

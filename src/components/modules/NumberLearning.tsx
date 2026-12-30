@@ -21,6 +21,11 @@ const ITEMS = [
   { num: 10, word: 'Ten', emoji: '🍭' },
 ];
 
+function buildNumberSpeech(num: number, word: string): string {
+  const spelled = word.toUpperCase().split('').join(', ');
+  return `Number ${num}. ${spelled}, ${word}!`;
+}
+
 export const NumberLearning: React.FC<NumberLearningProps> = ({ ageGroup, onEarnStar }) => {
   const [selected, setSelected] = useState(1);
   const [tappedCount, setTappedCount] = useState(0);
@@ -33,7 +38,7 @@ export const NumberLearning: React.FC<NumberLearningProps> = ({ ageGroup, onEarn
     playPop(460 + num * 30);
     setSelected(num);
     setTappedCount(0);
-    speak(`${num}. ${word}! Tap each picture to count.`);
+    speak(`${buildNumberSpeech(num, word)} Tap each picture to count.`, 0.88);
   };
 
   const handleCountTap = () => {
@@ -71,7 +76,7 @@ export const NumberLearning: React.FC<NumberLearningProps> = ({ ageGroup, onEarn
           <div className="text-left">
             <div className="text-2xl font-bold text-slate-800">{active.word}</div>
             <button
-              onClick={() => speak(`${active.num}. ${active.word}`)}
+              onClick={() => speak(buildNumberSpeech(active.num, active.word), 0.85)}
               className="text-xs font-bold text-teal-700 flex items-center gap-1 mt-0.5 cursor-pointer"
             >
               <Volume2 className="w-4 h-4" />
