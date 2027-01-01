@@ -1,5 +1,6 @@
 let audioCtx: AudioContext | null = null;
 let cachedBestVoice: SpeechSynthesisVoice | null = null;
+let currentAudio: HTMLAudioElement | null = null;
 
 function scoreVoice(voice: SpeechSynthesisVoice): number {
   const name = voice.name.toLowerCase();
@@ -7,29 +8,20 @@ function scoreVoice(voice: SpeechSynthesisVoice): number {
   if (!lang.startsWith('en')) return -100;
 
   let score = 0;
-
-  // Prefer natural / neural / cloud voices over robotic local OS voices
   if (name.includes('natural')) score += 60;
   if (name.includes('online')) score += 45;
   if (name.includes('neural')) score += 45;
   if (name.includes('google')) score += 40;
-
-  // Warm, friendly well-known voices
   if (name.includes('neerja')) score += 35;
   if (name.includes('samantha') || name.includes('karen') || name.includes('aria') || name.includes('jenny')) {
     score += 30;
   }
   if (name.includes('female') || name.includes('uk english female')) score += 15;
-
-  // Prefer Indian English when available at good quality
   if (lang === 'en-in') score += 20;
   else if (lang === 'en-gb' || lang === 'en-us') score += 10;
-
-  // Penalize robotic legacy desktop voices
   if (name.includes('espeak') || name.includes('david') || name.includes('mark') || name.includes('zira')) {
     score -= 25;
   }
-
   return score;
 }
 
@@ -205,10 +197,25 @@ export function playAnimalSound(animal: 'elephant' | 'owl' | 'fish' | 'lion' | '
   }
 }
 
+export function stopSpeaking(): void {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+    currentAudio = null;
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // Ignore
+    }
+  }
+}
+
 export function speak(text: string, rate = 0.92): void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
-    window.speechSynthesis.cancel();
+    stopSpeaking();
     const utterance = new SpeechSynthesisUtterance(text);
     const voice = cachedBestVoice ?? pickBestVoice();
     if (voice) {
@@ -225,11 +232,36 @@ export function speak(text: string, rate = 0.92): void {
   }
 }
 
-export function stopSpeaking(): void {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-  } catch {
-    // Ignore
-  }
+export function playAudioClip(clipId: string, fallbackText?: string, rate = 0.9, onEnded?: () => void): void {
+  if (typeof window === 'undefined') return;
+  stopSpeaking();
+
+  const audio = new Audio(`/audio/${clipId}.mp3`);
+  currentAudio = audio;
+
+  audio.onended = () => {
+    if (currentAudio === audio) {
+      currentAudio = null;
+    }
+    onEnded?.();
+  };
+
+  audio.onerror = () => {
+    if (currentAudio === audio) {
+      currentAudio = null;
+    }
+    if (fallbackText) {
+      speak(fallbackText, rate);
+    }
+    onEnded?.();
+  };
+
+  audio.play().catch(() => {
+    if (currentAudio === audio) {
+      currentAudio = null;
+    }
+    if (fallbackText) {
+      speak(fallbackText, rate);
+    }
+  });
 }

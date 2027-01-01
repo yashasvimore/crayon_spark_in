@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { RotateCcw, Volume2, Star, Music } from 'lucide-react';
-import { playAnimalSound, playPop, playSuccess, speak } from '../../utils/sound';
+import { playAnimalSound, playAudioClip, playPop, playSuccess, speak } from '../../utils/sound';
 
 interface AnimalColoringProps {
   onEarnStar: () => void;
@@ -149,7 +149,7 @@ export const AnimalColoring: React.FC<AnimalColoringProps> = ({ onEarnStar }) =>
             Animal Sound
           </button>
           <button
-            onClick={() => speak(activeAnimal.fact)}
+            onClick={() => playAudioClip(`animal-${animal}`, activeAnimal.fact)}
             className="px-3 py-2 rounded-xl bg-teal-100 text-teal-800 font-bold text-sm flex items-center gap-1.5 hover:bg-teal-200 cursor-pointer"
           >
             <Volume2 className="w-4 h-4" />

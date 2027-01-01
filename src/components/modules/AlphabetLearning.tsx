@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Volume2, RotateCcw, Star } from 'lucide-react';
 import { AgeGroup } from '../../types';
-import { playPop, playSuccess, speak } from '../../utils/sound';
+import { playAudioClip, playPop, playSuccess } from '../../utils/sound';
 
 interface AlphabetLearningProps {
   ageGroup: AgeGroup;
@@ -122,7 +122,7 @@ export const AlphabetLearning: React.FC<AlphabetLearningProps> = ({ ageGroup, on
               playPop(540);
               setSelectedIdx(idx);
               clearCanvas();
-              speak(buildAlphabetSpeech(item.letter, item.word), 0.85);
+              playAudioClip(`alpha-${item.letter}`, buildAlphabetSpeech(item.letter, item.word), 0.85);
             }}
             className={`h-10 sm:h-11 rounded-2xl font-display font-bold transition-all cursor-pointer active:scale-90 ${
               showBothCases ? 'px-2.5 sm:px-3 text-base sm:text-lg' : 'w-10 sm:w-11 text-lg sm:text-xl'
@@ -151,7 +151,9 @@ export const AlphabetLearning: React.FC<AlphabetLearningProps> = ({ ageGroup, on
           </div>
           <div className="text-2xl font-bold text-slate-800 mt-1">{current.word}</div>
           <button
-            onClick={() => speak(buildAlphabetSpeech(current.letter, current.word), 0.85)}
+            onClick={() =>
+              playAudioClip(`alpha-${current.letter}`, buildAlphabetSpeech(current.letter, current.word), 0.85)
+            }
             className="mt-4 px-5 py-2.5 rounded-2xl bg-violet-100 text-violet-800 font-bold flex items-center gap-2 hover:bg-violet-200 active:scale-95 transition-transform cursor-pointer"
           >
             <Volume2 className="w-5 h-5" />

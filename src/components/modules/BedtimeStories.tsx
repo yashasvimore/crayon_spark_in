@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Volume2, Square, Sparkles, Moon } from 'lucide-react';
 import { AgeGroup } from '../../types';
-import { playPop, speak, stopSpeaking } from '../../utils/sound';
+import { playAudioClip, playPop, stopSpeaking } from '../../utils/sound';
 
 interface BedtimeStoriesProps {
   childName: string;
@@ -65,7 +65,9 @@ export const BedtimeStories: React.FC<BedtimeStoriesProps> = ({ childName, ageGr
   const handleRead = () => {
     playPop(500);
     setIsReading(true);
-    speak(`${story.title}. ${content}`, 0.85);
+    playAudioClip(`story-${story.id}`, `${story.title}. ${content}`, 0.85, () => {
+      setIsReading(false);
+    });
   };
 
   const handleStop = () => {

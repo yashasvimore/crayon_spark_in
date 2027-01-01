@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Volume2, Star, Grid, Calculator } from 'lucide-react';
 import { AgeGroup } from '../../types';
-import { playPop, playSuccess, speak } from '../../utils/sound';
+import { playAudioClip, playPop, playSuccess, speak } from '../../utils/sound';
 
 interface NumberLearningProps {
   ageGroup: AgeGroup;
@@ -78,11 +78,7 @@ export const NumberLearning: React.FC<NumberLearningProps> = ({ ageGroup, onEarn
     playPop(460 + (num % 10) * 30);
     setSelected(num);
     setTappedCount(0);
-    if (num <= 10) {
-      speak(`${buildNumberSpeech(num)} Tap each picture to count.`, 0.88);
-    } else {
-      speak(buildNumberSpeech(num), 0.9);
-    }
+    playAudioClip(`num-${num}`, buildNumberSpeech(num), 0.88);
   };
 
   const handleCountTap = () => {
@@ -181,7 +177,7 @@ export const NumberLearning: React.FC<NumberLearningProps> = ({ ageGroup, onEarn
               <div className="text-left">
                 <div className="text-2xl font-bold text-slate-800">{activeWord}</div>
                 <button
-                  onClick={() => speak(buildNumberSpeech(selected), 0.85)}
+                  onClick={() => playAudioClip(`num-${selected}`, buildNumberSpeech(selected), 0.85)}
                   className="text-xs font-bold text-teal-700 flex items-center gap-1 mt-0.5 cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4" />
@@ -285,7 +281,7 @@ export const NumberLearning: React.FC<NumberLearningProps> = ({ ageGroup, onEarn
                     const m = i + 1;
                     return `${tableNum} times ${m} is ${tableNum * m}`;
                   }).join('. ');
-                  speak(`Table of ${tableNum}. ${full}`, 0.85);
+                  playAudioClip(`table-${tableNum}`, `Table of ${tableNum}. ${full}`, 0.85);
                   playSuccess();
                   onEarnStar();
                 }}
