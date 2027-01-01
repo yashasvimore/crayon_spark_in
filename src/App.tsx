@@ -20,7 +20,7 @@ import { NumberLearning } from './components/modules/NumberLearning';
 import { BedtimeStories } from './components/modules/BedtimeStories';
 import { FreeDrawing } from './components/modules/FreeDrawing';
 import { Puzzles } from './components/modules/Puzzles';
-import { ComingSoonModule } from './components/modules/ComingSoonModule';
+import { EducationActivities } from './components/modules/EducationActivities';
 import { playPop, stopSpeaking } from './utils/sound';
 
 const STORAGE_KEY = 'crayon_spark_profile_v1';
@@ -93,10 +93,10 @@ const MODULES: ModuleCard[] = [
   {
     id: 'activities',
     title: 'Education Activities',
-    subtitle: 'Colors, shapes & good habits',
+    subtitle: 'Colors, shapes, India & good habits',
     emoji: '🎓',
     colorClass: 'from-lime-500 to-green-600',
-    badge: 'Next',
+    badge: 'Live',
     icon: <GraduationCap className="w-6 h-6 text-white" />,
   },
 ];
@@ -297,17 +297,7 @@ export function App() {
           <Puzzles ageGroup={profile.ageGroup} onEarnStar={handleEarnStar} />
         )}
         {activeActivity === 'activities' && (
-          <ComingSoonModule
-            title="Education Activities"
-            emoji="🎓"
-            description="Fun mini-games for Indian kids covering colors, shapes, fruits, festivals, and good habits."
-            ideas={[
-              'Color & Shape Sorting Basket',
-              'Good Habits Quiz (Brushing, Sharing, Saying Thank You)',
-              'Indian Fruits, Animals & Festivals Explorer',
-            ]}
-            onBack={goHome}
-          />
+          <EducationActivities ageGroup={profile.ageGroup} onEarnStar={handleEarnStar} />
         )}
       </main>
     </div>
