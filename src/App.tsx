@@ -19,6 +19,7 @@ import { AlphabetLearning } from './components/modules/AlphabetLearning';
 import { NumberLearning } from './components/modules/NumberLearning';
 import { BedtimeStories } from './components/modules/BedtimeStories';
 import { FreeDrawing } from './components/modules/FreeDrawing';
+import { Puzzles } from './components/modules/Puzzles';
 import { ComingSoonModule } from './components/modules/ComingSoonModule';
 import { playPop, stopSpeaking } from './utils/sound';
 
@@ -83,10 +84,10 @@ const MODULES: ModuleCard[] = [
   {
     id: 'puzzle',
     title: 'Puzzles',
-    subtitle: 'Shadow & shape matching',
+    subtitle: 'Shadow match, swap & brain games',
     emoji: '🧩',
     colorClass: 'from-sky-400 to-cyan-500',
-    badge: 'Next',
+    badge: 'Live',
     icon: <Puzzle className="w-6 h-6 text-white" />,
   },
   {
@@ -293,17 +294,7 @@ export function App() {
         )}
         {activeActivity === 'drawing' && <FreeDrawing />}
         {activeActivity === 'puzzle' && (
-          <ComingSoonModule
-            title="Puzzles"
-            emoji="🧩"
-            description="Drag-and-drop animal shadow matching, 4-piece & 9-piece jigsaw puzzles tailored by age."
-            ideas={[
-              'Match the animal to its shadow (Age 3–4)',
-              'Complete the 4-piece or 9-piece animal jigsaw (Age 5–7)',
-              'Spot the odd one out',
-            ]}
-            onBack={goHome}
-          />
+          <Puzzles ageGroup={profile.ageGroup} onEarnStar={handleEarnStar} />
         )}
         {activeActivity === 'activities' && (
           <ComingSoonModule
